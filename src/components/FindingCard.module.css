@@ -1,0 +1,258 @@
+.card {
+  padding: 20px 22px 12px;
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--type);
+  border-radius: var(--radius);
+  background: var(--surface);
+  scroll-margin-top: 16px;
+  transition: box-shadow 0.12s, border-color 0.12s;
+}
+
+.card[data-selected] {
+  border-color: var(--type);
+  box-shadow: 0 0 0 3px var(--type-bg), 0 1px 2px rgba(27, 26, 23, 0.06);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.topic {
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.confidence {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  width: 116px;
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.value small {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.meter {
+  width: 100%;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--type);
+}
+
+.summary {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: #fbfaf7;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+
+.quote:hover {
+  border-color: var(--ink-3);
+}
+
+.question {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.answer {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+.answer mark {
+  padding: 1px 2px;
+  border-radius: 2px;
+  background: var(--type-bg);
+  box-shadow: inset 0 -2px 0 var(--type);
+  color: inherit;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.premises {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--type);
+  border-radius: 0 5px 5px 0;
+  background: var(--type-bg);
+}
+
+.premises h4 {
+  color: var(--type);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.premises ol {
+  margin-top: 6px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.premises li {
+  padding-left: 2px;
+}
+
+.premises li + li {
+  margin-top: 4px;
+}
+
+.score {
+  margin-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.score summary {
+  padding: 10px 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.score summary:hover {
+  color: var(--ink);
+}
+
+.table {
+  width: 100%;
+  margin-bottom: 6px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.table th,
+.table td {
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  width: 56px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-top: 1px solid var(--ink);
+  font-weight: 650;
+}
+
+.source {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  color: var(--ink-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 -8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 720px) {
+  .quotes {
+    grid-template-columns: 1fr;
+  }
+
+  .head {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .confidence {
+    align-items: flex-start;
+  }
+}
+
+@media print {
+  .card {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  .score summary,
+  .score:not([open]) {
+    display: none;
+  }
+}

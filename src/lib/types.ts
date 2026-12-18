@@ -55,7 +55,10 @@ export interface Statement {
   match: QuoteMatch;
   startLine: number;
   endLine: number;
+  /** Phrases that weaken the statement itself: "I think", "not certain". */
   hedges: string[];
+  /** Phrases that only mark a figure as approximate: "around", "about". */
+  approximators: string[];
   disclaimsMemory: boolean;
 }
 
@@ -70,7 +73,7 @@ export interface ScoreStep {
   source: 'code' | 'model';
 }
 
-export type DismissalRule = 'within_tolerance' | 'compatible' | 'innocent_reading' | 'low_score';
+export type DismissalRule = 'within_tolerance' | 'compatible' | 'low_score';
 
 export interface Dismissal {
   rule: DismissalRule;

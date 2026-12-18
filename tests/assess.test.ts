@@ -31,8 +31,8 @@ const total = (f: Finding) => SCORE.start + f.steps.reduce((sum, s) => sum + s.p
 
 describe('the three types from the brief', () => {
   it('direct: "home all night" against "stepped out"', async () => {
-    const f = await assessPair('I was home all night.', 'I stepped out at 7 to get cigarettes.', {
-      pivots: ['home all night', 'stepped out'],
+    const f = await assessPair('I was home all night.', 'I stepped out around 7.', {
+      pivots: ['home all night', 'I stepped out around 7'],
     });
     expect(f.type).toBe('direct');
     expect(f.confidence).toBe(100);
@@ -82,12 +82,16 @@ describe('classification', () => {
     expect(f.dismissal).toEqual({ rule: 'compatible', reason: 'summary from the model' });
   });
 
-  it('sets aside a conflict that has a strong innocent reading', async () => {
-    const f = await assessPair('I had no login.', 'I logged in most days.', {
-      pivots: ['no login', 'logged in most days'],
+  it('keeps a conflict the witness can plausibly explain, at lower confidence', async () => {
+    const f = await assessPair('That was the first time I saw it.', 'I scanned every document myself.', {
+      pivots: ['first time I saw it', 'scanned every document'],
+      relation: 'incompatible',
+      premises: ['The letter was in the file when she scanned it.'],
       innocentReadingStrength: 'strong',
     });
-    expect(f.dismissal?.rule).toBe('innocent_reading');
+    expect(f.type).toBe('inferential');
+    expect(f.confidence).toBe(100 - SCORE.premise - SCORE.strongInnocentReading);
+    expect(f.innocentReading).toBe('reading from the model');
   });
 
   it('does not dismiss a real difference in amounts', async () => {
@@ -97,6 +101,19 @@ describe('classification', () => {
 });
 
 describe('scoring', () => {
+  it('ignores "around" when the figure is not what differs', async () => {
+    const f = await assessPair('I never left the house.', 'I went out around 7 for cigarettes.', {
+      pivots: ['never left the house', 'went out around 7'],
+    });
+    expect(f.confidence).toBe(100);
+  });
+
+  it('counts "around" as a hedge when the two figures are what differ', async () => {
+    const f = await assessPair('I left around 6.', 'I left at 9.', { pivots: ['around 6', 'at 9'] });
+    expect(f.gap).toBe('3 hours apart');
+    expect(f.confidence).toBe(100 - SCORE.hedge);
+  });
+
   it('deducts for hedged wording on each side', async () => {
     const f = await assessPair('I think he signed at our office.', 'He probably signed at his house.', {
       pivots: ['at our office', 'at his house'],

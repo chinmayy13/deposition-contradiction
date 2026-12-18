@@ -15,12 +15,14 @@ export const SCORE = {
   uncertainSubject: 35,
   /** Each premise an inferential contradiction depends on, up to three. */
   premise: 10,
-  /** "I think", "around", "maybe" in the sentence that matters. Per side. */
+  /** "I think", "maybe" in the sentence that matters. "Around" and "about" count only when the figures are what differ. Per side. */
   hedge: 15,
   /** "I don't recall" is barely an assertion at all. Per side, replaces the hedge deduction. */
   memoryDisclaimer: 25,
-  /** A reading in which both statements are true exists, even if strained. */
+  /** The witness has an explanation, but it is strained. */
   weakInnocentReading: 10,
+  /** A reasonable listener would accept the explanation. The conflict is still a lead, so it stays visible. */
+  strongInnocentReading: 25,
   /** Two figures that differ, but by less than twice the tolerance. */
   closeFigures: 10,
   /** Below this a finding is not worth the lawyer's time and is set aside. */
@@ -78,20 +80,26 @@ export function assess(id: string, candidate: Candidate, first: Statement, secon
     );
   }
 
+  const loose = (side: Statement) => side.hedges.length > 0 || side.approximators.length > 0;
+  const gap =
+    first.pivot && second.pivot ? compareQuantities(first.pivot, second.pivot, loose(first) || loose(second)) : null;
+
   for (const [name, side] of sides) {
+    // "Around 7" weakens a figure, not the statement it sits in, so it only counts when the figures are what differ.
+    const hedges = gap ? [...side.hedges, ...side.approximators] : side.hedges;
     if (side.disclaimsMemory) {
       deduct(SCORE.memoryDisclaimer, `The ${name} statement disclaims memory`, 'code');
-    } else if (side.hedges.length > 0) {
-      deduct(SCORE.hedge, `The ${name} statement is hedged`, 'code', side.hedges.map((h) => `“${h}”`).join(', '));
+    } else if (hedges.length > 0) {
+      deduct(SCORE.hedge, `The ${name} statement is hedged`, 'code', hedges.map((h) => `“${h}”`).join(', '));
     }
   }
 
   if (candidate.innocentReadingStrength === 'weak') {
     deduct(SCORE.weakInnocentReading, 'The witness has a possible, if strained, explanation', 'model');
+  } else if (candidate.innocentReadingStrength === 'strong') {
+    deduct(SCORE.strongInnocentReading, 'The witness has a plausible explanation', 'model');
   }
 
-  const hedged = first.hedges.length > 0 || second.hedges.length > 0;
-  const gap = first.pivot && second.pivot ? compareQuantities(first.pivot, second.pivot, hedged) : null;
   if (gap?.near) deduct(SCORE.closeFigures, `The two ${gap.kind}s are close: ${gap.description}`, 'code');
 
   const confidence = Math.max(0, SCORE.start + steps.reduce((sum, step) => sum + step.points, 0));
@@ -101,8 +109,6 @@ export function assess(id: string, candidate: Candidate, first: Statement, secon
     dismissal = { rule: 'within_tolerance', reason: toleranceReason(gap) };
   } else if (candidate.relation === 'compatible') {
     dismissal = { rule: 'compatible', reason: candidate.summary };
-  } else if (candidate.innocentReadingStrength === 'strong') {
-    dismissal = { rule: 'innocent_reading', reason: candidate.innocentReading };
   } else if (confidence < SCORE.dismissBelow) {
     dismissal = {
       rule: 'low_score',

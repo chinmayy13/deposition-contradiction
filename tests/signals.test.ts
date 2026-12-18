@@ -1,19 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { compareQuantities, disclaimsMemory, findHedges, parseQuantity, pivotSentence } from '../src/lib/signals';
+import {
+  compareQuantities,
+  disclaimsMemory,
+  findApproximators,
+  findHedges,
+  parseQuantity,
+  pivotSentence,
+} from '../src/lib/signals';
 
 describe('findHedges', () => {
-  it('finds hedging phrases', () => {
+  it('finds phrases that weaken the statement', () => {
     expect(findHedges("I think he signed them at our office, but I'm not certain.")).toEqual(['I think', 'not certain']);
-    expect(findHedges('Around 2 in the afternoon.')).toEqual(['Around']);
-    expect(findHedges('Maybe half an hour, give or take.')).toEqual(['Maybe', 'give or take']);
-  });
-
-  it('does not treat "about" or "around" as a hedge unless an amount follows', () => {
-    expect(findHedges('We talked about the contract and walked around the building.')).toEqual([]);
+    expect(findHedges('Maybe half an hour, give or take.')).toEqual(['Maybe']);
   });
 
   it('finds nothing in a flat statement', () => {
     expect(findHedges('I was home all night.')).toEqual([]);
+    expect(findHedges('I stepped out around 7.')).toEqual([]);
+  });
+});
+
+describe('findApproximators', () => {
+  it('finds phrases that mark a figure as approximate', () => {
+    expect(findApproximators('Around 2 in the afternoon.')).toEqual(['Around']);
+    expect(findApproximators('Maybe half an hour, give or take.')).toEqual(['give or take']);
+    expect(findApproximators('I stepped out around 7.')).toEqual(['around']);
+  });
+
+  it('ignores "about" and "around" unless an amount follows', () => {
+    expect(findApproximators('We talked about the contract and walked around the building.')).toEqual([]);
   });
 });
 
@@ -25,10 +40,10 @@ describe('disclaimsMemory', () => {
 });
 
 describe('pivotSentence', () => {
-  it('limits hedge detection to the sentence that carries the conflict', () => {
+  it('limits the wording checks to the sentence that carries the conflict', () => {
     const quote = 'I called him on June 10th. We talked for about ten minutes.';
-    expect(findHedges(pivotSentence(quote, 'I called him'))).toEqual([]);
-    expect(findHedges(pivotSentence(quote, 'ten minutes'))).toEqual(['about']);
+    expect(findApproximators(pivotSentence(quote, 'I called him'))).toEqual([]);
+    expect(findApproximators(pivotSentence(quote, 'ten minutes'))).toEqual(['about']);
   });
 });
 

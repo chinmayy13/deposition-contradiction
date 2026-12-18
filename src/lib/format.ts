@@ -19,7 +19,6 @@ export const TYPE_NAME: Record<ViewType, string> = {
 export const RULE_NAME: Record<DismissalRule, string> = {
   within_tolerance: 'Approximation',
   compatible: 'Both can be true',
-  innocent_reading: 'Innocent explanation',
   low_score: 'Too weak to rely on',
 };
 

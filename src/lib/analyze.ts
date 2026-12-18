@@ -1,6 +1,6 @@
 import { assess } from './assess';
 import { findExact, locateQuote } from './grounding';
-import { disclaimsMemory, findHedges, pivotSentence } from './signals';
+import { disclaimsMemory, findApproximators, findHedges, pivotSentence } from './signals';
 import { linesFor, parseTranscript } from './transcript';
 import type { Candidate, CandidateSide, Finding, FindingType, Statement, Transcript } from './types';
 
@@ -75,6 +75,7 @@ function toStatement(transcript: Transcript, side: CandidateSide): Statement | n
     match: located.match,
     ...linesFor(located.exchange, located.from, located.to),
     hedges: findHedges(scope),
+    approximators: findApproximators(scope),
     disclaimsMemory: disclaimsMemory(scope),
   };
 }

@@ -1,8 +1,8 @@
 import { findExact, splitSentences } from './grounding';
 
 /**
- * Checks that run on the witness's own words without the model:
- * hedged wording, memory disclaimers, and how far apart two quantities are.
+ * Checks that run on the witness's own words without the model: hedged and
+ * approximate wording, memory disclaimers, and how far apart two quantities are.
  */
 
 const NUMBER_WORDS: Record<string, number> = {
@@ -14,16 +14,21 @@ const NUMBER_WORDS: Record<string, number> = {
 const WORD = Object.keys(NUMBER_WORDS).join('|');
 const NUM = `(?:\\d{1,2}|${WORD})`;
 
-const HEDGES: RegExp[] = [
-  // "about" and "around" only hedge when they qualify an amount: "about the contract" is not a hedge.
+/** Words that weaken a figure only: "around 8", "about forty", "an hour or so". */
+const APPROXIMATORS: RegExp[] = [
+  // "about" and "around" only approximate when an amount follows: "about the contract" does not.
   new RegExp(`\\b(?:about|around|approximately|roughly|nearly|almost|close to)(?=\\s+(?:\\$?\\d|an?\\b|half\\b|noon\\b|midnight\\b|(?:${WORD})\\b))`, 'gi'),
+  /\b(?:or so|more or less|give or take|or thereabouts)\b/gi,
+  /\b(?:sometime|somewhere) (?:around|about|between|in)\b/gi,
+];
+
+/** Words that weaken the statement itself: "I think", "maybe", "not certain". */
+const DOUBTS: RegExp[] = [
   /\b(?:i think|i believe|i guess|i suppose|i assume|i would say|i'd say|i want to say)\b/gi,
   /\b(?:maybe|probably|possibly|perhaps|presumably)\b/gi,
-  /\b(?:or so|more or less|give or take|or thereabouts)\b/gi,
   /\b(?:might have|may have|could have|must have)\b/gi,
   /\bnot (?:entirely |totally |completely |really |exactly )?(?:sure|certain|positive)\b/gi,
   /\b(?:as far as i (?:can )?(?:recall|remember|know)|to the best of my (?:recollection|memory|knowledge)|if i (?:recall|remember) (?:correctly|right)|if memory serves)\b/gi,
-  /\b(?:sometime|somewhere) (?:around|about|between|in)\b/gi,
   /\b(?:sort of|kind of)\b/gi,
 ];
 
@@ -32,10 +37,9 @@ const MEMORY_DISCLAIMER =
 
 const plain = (text: string) => text.replace(/[‘’]/g, "'");
 
-/** Hedging phrases found in the text, in the witness's wording. */
-export function findHedges(text: string): string[] {
+function phrases(text: string, patterns: RegExp[]): string[] {
   const found = new Map<string, string>();
-  for (const pattern of HEDGES) {
+  for (const pattern of patterns) {
     for (const m of plain(text).matchAll(pattern)) {
       if (!found.has(m[0].toLowerCase())) found.set(m[0].toLowerCase(), m[0]);
     }
@@ -43,12 +47,18 @@ export function findHedges(text: string): string[] {
   return [...found.values()];
 }
 
+/** Phrases that hedge the statement, in the witness's wording. */
+export const findHedges = (text: string) => phrases(text, DOUBTS);
+
+/** Phrases that mark a figure as approximate, in the witness's wording. */
+export const findApproximators = (text: string) => phrases(text, APPROXIMATORS);
+
 export function disclaimsMemory(text: string): boolean {
   return MEMORY_DISCLAIMER.test(plain(text));
 }
 
 /**
- * The sentence of the quote that holds the pivot. A hedge elsewhere in the
+ * The sentence of the quote that holds the pivot. Wording elsewhere in the
  * quote ("we talked for about ten minutes") should not weaken an unhedged claim.
  */
 export function pivotSentence(quote: string, pivot: string | null): string {
@@ -152,7 +162,7 @@ export interface Gap {
   kind: 'time' | 'amount';
   /** The measured distance in words, for example "10 minutes apart". */
   description: string;
-  /** Inside the tolerance, and at least one side is hedged or a round figure. */
+  /** Inside the tolerance, and at least one side is hedged, approximate or a round figure. */
   within: boolean;
   /** Not within, but less than twice the tolerance apart. */
   near: boolean;

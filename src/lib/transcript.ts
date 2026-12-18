@@ -113,3 +113,36 @@ export function renderForModel(transcript: Transcript): string {
     .map((e) => `[${e.id}]\n${e.question ? `Q: ${e.question}\n` : ''}A: ${e.answer}`)
     .join('\n\n');
 }
+
+const DEPOSITION: Record<string, string> = { D1: 'first', D2: 'second' };
+const ID_RUN = /\bD[12]-\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+)D[12]-\d+)*/g;
+
+/**
+ * The model sometimes points at other answers by exchange id ("as she accepted in D2-9").
+ * The reader only ever sees line numbers, so ids in prose become line citations.
+ */
+export function citeLines(text: string, transcripts: Transcript[]): string {
+  const lineOf = new Map<string, number>();
+  for (const transcript of transcripts) {
+    for (const exchange of transcript.exchanges) lineOf.set(exchange.id, exchange.answerLines[0].line);
+  }
+
+  return text.replace(ID_RUN, (run: string, offset: number) => {
+    const ids = run.match(/D[12]-\d+/g) ?? [];
+    if (!ids.every((id) => lineOf.has(id))) return run;
+
+    const byDeposition = new Map<string, number[]>();
+    for (const id of ids) {
+      const key = id.slice(0, 2);
+      byDeposition.set(key, [...(byDeposition.get(key) ?? []), lineOf.get(id)!]);
+    }
+    const cited = [...byDeposition]
+      .map(([key, lines]) => `${DEPOSITION[key]} deposition, ${lines.length === 1 ? 'line' : 'lines'} ${list(lines)}`)
+      .join('; ');
+    const opensBracket = /(?:^|[([])\s*$/.test(text.slice(0, offset));
+    return opensBracket ? cited : `the ${cited}`;
+  });
+}
+
+const list = (lines: number[]) =>
+  lines.length < 2 ? String(lines[0]) : `${lines.slice(0, -1).join(', ')} and ${lines[lines.length - 1]}`;

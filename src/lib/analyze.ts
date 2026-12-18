@@ -1,7 +1,7 @@
 import { assess } from './assess';
 import { findExact, locateQuote } from './grounding';
 import { disclaimsMemory, findApproximators, findHedges, pivotSentence } from './signals';
-import { linesFor, parseTranscript } from './transcript';
+import { citeLines, linesFor, parseTranscript } from './transcript';
 import type { Candidate, CandidateSide, Finding, FindingType, Statement, Transcript } from './types';
 
 /** Reads both transcripts and reports every difference it sees. Claude in production, a hand-written list in sample mode and tests. */
@@ -28,6 +28,7 @@ export async function analyze(input: { first: string; second: string }, detect: 
   if (second.exchanges.length === 0) throw new InputError('The second deposition has no testimony in it.');
 
   const candidates = await detect(first, second);
+  const cite = (text: string) => citeLines(text, [first, second]);
 
   const findings: Finding[] = [];
   const seen = new Set<string>();
@@ -43,7 +44,13 @@ export async function analyze(input: { first: string; second: string }, detect: 
     const key = `${a.exchangeId}|${a.quote}|${b.exchangeId}|${b.quote}`;
     if (seen.has(key)) return;
     seen.add(key);
-    findings.push(assess(`f${index + 1}`, candidate, a, b));
+    const readable = {
+      ...candidate,
+      summary: cite(candidate.summary),
+      premises: candidate.premises.map(cite),
+      innocentReading: cite(candidate.innocentReading),
+    };
+    findings.push(assess(`f${index + 1}`, readable, a, b));
   });
 
   // Contradictions first, strongest at the top. Dismissed items keep the order they were reported in.

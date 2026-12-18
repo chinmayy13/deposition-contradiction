@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTranscript, renderForModel } from '../src/lib/transcript';
+import { citeLines, parseTranscript, renderForModel } from '../src/lib/transcript';
 
 describe('parseTranscript', () => {
   it('pairs each answer with its question and records the line it came from', () => {
@@ -40,5 +40,22 @@ describe('parseTranscript', () => {
   it('labels every exchange with its id for the model', () => {
     const t = parseTranscript('first', 'Q. Where?\nA. Home.');
     expect(renderForModel(t)).toBe('[D1-1]\nQ: Where?\nA: Home.');
+  });
+});
+
+describe('citeLines', () => {
+  const first = parseTranscript('first', 'Q. When did you leave?\nA. I left at 5.\nQ. Did you go back?\nA. No.');
+  const second = parseTranscript('second', 'Q. What does the header say?\nA. 6:42 p.m.');
+  const cite = (text: string) => citeLines(text, [first, second]);
+
+  it('replaces exchange ids in prose with line citations', () => {
+    expect(cite('She accepted the header in D2-1.')).toBe('She accepted the header in the second deposition, line 2.');
+    expect(cite('She left and did not return (D1-1, D1-2).')).toBe(
+      'She left and did not return (first deposition, lines 2 and 4).',
+    );
+  });
+
+  it('leaves an id that matches no exchange alone', () => {
+    expect(cite('See D1-9.')).toBe('See D1-9.');
   });
 });

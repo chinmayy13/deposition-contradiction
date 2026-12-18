@@ -1,0 +1,120 @@
+{
+  "differences": [
+    {
+      "topic": "Whereabouts on evening of March 3rd",
+      "summary": "In the first deposition the witness said he was home all night on March 3rd. In the second he said he stepped out around 7 to get cigarettes.",
+      "first": {
+        "exchangeId": "D1-1",
+        "quote": "I was home all night.",
+        "pivot": "home all night"
+      },
+      "second": {
+        "exchangeId": "D2-1",
+        "quote": "I stepped out around 7 to get cigarettes.",
+        "pivot": "I stepped out around 7"
+      },
+      "relation": "opposite",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "\"Home all night\" was meant loosely: the witness spent the evening at home and a quick trip out for cigarettes did not register as leaving.",
+      "innocentReadingStrength": "weak"
+    },
+    {
+      "topic": "Bedtime that night",
+      "summary": "The witness first said he went to sleep at 10. Later he said he was up until midnight watching the game.",
+      "first": {
+        "exchangeId": "D1-2",
+        "quote": "I went to sleep at 10.",
+        "pivot": "at 10"
+      },
+      "second": {
+        "exchangeId": "D2-2",
+        "quote": "I was up until midnight watching the game.",
+        "pivot": "up until midnight"
+      },
+      "relation": "incompatible",
+      "premises": [
+        "Going to sleep at 10 means he stayed asleep and did not get up again to watch the game."
+      ],
+      "sameSubject": "probable",
+      "innocentReading": "He dozed off around 10, woke up and then watched the game until midnight.",
+      "innocentReadingStrength": "weak"
+    },
+    {
+      "topic": "Arrival time at warehouse",
+      "summary": "The witness first gave his arrival as around 8. Later he gave a precise 8:05, based on the dock clock.",
+      "first": {
+        "exchangeId": "D1-3",
+        "quote": "I got there around 8.",
+        "pivot": "around 8"
+      },
+      "second": {
+        "exchangeId": "D2-3",
+        "quote": "8:05. I remember looking at the clock by the dock door.",
+        "pivot": "8:05"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "8:05 is around 8; the second answer is just more precise.",
+      "innocentReadingStrength": "strong"
+    },
+    {
+      "topic": "Who was at the warehouse",
+      "summary": "The witness first said only Dale, the night guard, was there. Later he added that the driver pulled in a few minutes after he arrived.",
+      "first": {
+        "exchangeId": "D1-4",
+        "quote": "Just Dale, the night guard.",
+        "pivot": "Just Dale"
+      },
+      "second": {
+        "exchangeId": "D2-4",
+        "quote": "Dale was there, and the driver pulled in a few minutes later.",
+        "pivot": "the driver pulled in a few minutes later"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "uncertain",
+      "innocentReading": "The first answer described who was there when he arrived; the driver came a few minutes later, so both answers are true.",
+      "innocentReadingStrength": "strong"
+    },
+    {
+      "topic": "Number of pallets",
+      "summary": "The witness first said about forty pallets came in. Later he said forty-two, according to the manifest.",
+      "first": {
+        "exchangeId": "D1-6",
+        "quote": "About forty.",
+        "pivot": "About forty"
+      },
+      "second": {
+        "exchangeId": "D2-6",
+        "quote": "Forty-two, according to the manifest.",
+        "pivot": "Forty-two"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "Forty-two is about forty; the second figure comes from the manifest.",
+      "innocentReadingStrength": "strong"
+    },
+    {
+      "topic": "Prior contact with driver",
+      "summary": "The witness first said he had never met the driver. Later he said he had seen him once before at a Christmas party but they never spoke.",
+      "first": {
+        "exchangeId": "D1-7",
+        "quote": "No, never.",
+        "pivot": "No, never."
+      },
+      "second": {
+        "exchangeId": "D2-7",
+        "quote": "I'd seen him once before, at the Christmas party, but we never spoke.",
+        "pivot": "I'd seen him once before, at the Christmas party"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "Seeing someone across a party without ever speaking is not meeting them, so \"never\" met him was accurate.",
+      "innocentReadingStrength": "strong"
+    }
+  ]
+}

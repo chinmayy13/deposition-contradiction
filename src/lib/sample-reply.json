@@ -1,0 +1,162 @@
+{
+  "differences": [
+    {
+      "topic": "Phone contact with Okafor",
+      "summary": "In the first deposition she said she communicated with Okafor only by email and never spoke to him by phone. In the second she said she called him on June 10th and talked for about ten minutes.",
+      "first": {
+        "exchangeId": "D1-5",
+        "quote": "Only by email. I never spoke with him on the phone.",
+        "pivot": "I never spoke with him on the phone"
+      },
+      "second": {
+        "exchangeId": "D2-4",
+        "quote": "Yes. I called him on June 10th to tell him the appraisal had come in. We talked for about ten minutes.",
+        "pivot": "I called him on June 10th"
+      },
+      "relation": "opposite",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "She forgot a single routine call about the appraisal when giving the first deposition and recalled it later.",
+      "innocentReadingStrength": "weak"
+    },
+    {
+      "topic": "Review of pay stubs",
+      "summary": "First she said she saw no pay stubs before the application was submitted. Later she said she reviewed two pay stubs the day before submission.",
+      "first": {
+        "exchangeId": "D1-8",
+        "quote": "No. I did not see any pay stubs before it was submitted.",
+        "pivot": "I did not see any pay stubs"
+      },
+      "second": {
+        "exchangeId": "D2-6",
+        "quote": "I did. I reviewed two pay stubs the day before we submitted.",
+        "pivot": "I reviewed two pay stubs"
+      },
+      "relation": "opposite",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "Her memory was refreshed between depositions, for example by reviewing the file, and she corrected an honest mistake.",
+      "innocentReadingStrength": "weak"
+    },
+    {
+      "topic": "Whereabouts on evening of June 3",
+      "summary": "First she said she left the office at 5 on June 3 and did not return that evening (D1-10, D1-11). Later she said she was at her desk when the lender's confirmation fax arrived that day, and accepted that the fax header reads 6:42 p.m.",
+      "first": {
+        "exchangeId": "D1-10",
+        "quote": "I left at 5. I had to pick up my daughter from practice.",
+        "pivot": "I left at 5"
+      },
+      "second": {
+        "exchangeId": "D2-8",
+        "quote": "Yes. I was at my desk when it came through. I remember because the machine jammed.",
+        "pivot": "I was at my desk when it came through"
+      },
+      "relation": "incompatible",
+      "premises": [
+        "The confirmation fax arrived at 6:42 p.m., as its header reads and as the witness accepted in D2-9.",
+        "The fax machine's clock was accurate on June 3rd."
+      ],
+      "sameSubject": "certain",
+      "innocentReading": "The fax machine's clock was wrong, so the fax actually arrived before 5, or she is remembering a different day's fax jam.",
+      "innocentReadingStrength": "weak"
+    },
+    {
+      "topic": "Start time of June 9 meeting",
+      "summary": "She first said the meeting started around 2 in the afternoon, and later said 2:10, citing her notes.",
+      "first": {
+        "exchangeId": "D1-13",
+        "quote": "Around 2 in the afternoon.",
+        "pivot": "Around 2"
+      },
+      "second": {
+        "exchangeId": "D2-10",
+        "quote": "We sat down at 2:10. I wrote the time in my notes.",
+        "pivot": "2:10"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "\"Around 2\" is an approximation of 2:10.",
+      "innocentReadingStrength": "strong"
+    },
+    {
+      "topic": "Size of loan file",
+      "summary": "She first estimated the file at about 200 pages, and later gave an exact count of 212 pages at the time of the meeting.",
+      "first": {
+        "exchangeId": "D1-15",
+        "quote": "About 200 pages.",
+        "pivot": "About 200"
+      },
+      "second": {
+        "exchangeId": "D2-12",
+        "quote": "212. I printed it for the meeting.",
+        "pivot": "212"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "probable",
+      "innocentReading": "\"About 200\" is a rounded version of 212.",
+      "innocentReadingStrength": "strong"
+    },
+    {
+      "topic": "First sight of Exhibit 7",
+      "summary": "First she said she first saw the income verification letter (Exhibit 7) at the closing on June 14th. Later she said she scanned every document in the file herself in the first week of June, and that Exhibit 7, dated June 1st, would have been in the file that week.",
+      "first": {
+        "exchangeId": "D1-16",
+        "quote": "At the closing, on June 14th. That was the first time I saw it.",
+        "pivot": "That was the first time I saw it"
+      },
+      "second": {
+        "exchangeId": "D2-13",
+        "quote": "I did. I scanned every document in the file myself during the first week of June.",
+        "pivot": "I scanned every document in the file myself"
+      },
+      "relation": "incompatible",
+      "premises": [
+        "Exhibit 7 was in the file during the first week of June, which the witness only inferred from its June 1st date (D2-14).",
+        "Scanning a document means seeing it."
+      ],
+      "sameSubject": "probable",
+      "innocentReading": "The letter, though dated June 1st, may have been added to the file after she finished scanning, or she fed pages through the scanner without looking at their content.",
+      "innocentReadingStrength": "strong"
+    },
+    {
+      "topic": "Place of closing signing",
+      "summary": "First she said she thought Okafor signed the closing documents at the brokerage's office, though she was not certain. Later she said he signed at his own kitchen table after she drove the documents to him.",
+      "first": {
+        "exchangeId": "D1-18",
+        "quote": "I think he signed them at our office, but I'm not certain.",
+        "pivot": "I think he signed them at our office"
+      },
+      "second": {
+        "exchangeId": "D2-15",
+        "quote": "At Mr. Okafor's house, at his kitchen table. I drove the documents out to him.",
+        "pivot": "At Mr. Okafor's house"
+      },
+      "relation": "opposite",
+      "premises": [],
+      "sameSubject": "certain",
+      "innocentReading": "She expressly said she was not certain the first time and later recalled the correct location.",
+      "innocentReadingStrength": "weak"
+    },
+    {
+      "topic": "Underwriting portal access",
+      "summary": "First she said processors had no login to the lender's portal when she started in 2019. Later she said she had a login in 2021 and used it most days.",
+      "first": {
+        "exchangeId": "D1-19",
+        "quote": "No. Processors didn't have logins back then.",
+        "pivot": "Processors didn't have logins back then"
+      },
+      "second": {
+        "exchangeId": "D2-16",
+        "quote": "Yes. I logged in most days to check conditions.",
+        "pivot": "I logged in most days"
+      },
+      "relation": "compatible",
+      "premises": [],
+      "sameSubject": "uncertain",
+      "innocentReading": "The answers cover different years: processors may have been given logins between 2019 and 2021.",
+      "innocentReadingStrength": "strong"
+    }
+  ]
+}

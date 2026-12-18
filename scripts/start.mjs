@@ -45,7 +45,7 @@ const port = await freePort(Number(process.env.PORT) || 3000);
 
 if (!hasKey()) {
   console.log(
-    '\nANTHROPIC_API_KEY is not set. The app will only run the bundled sample case, with the model step prewritten.' +
+    '\nANTHROPIC_API_KEY is not set. The app will only run the bundled sample case, replaying a recorded model reply.' +
       '\nTo analyze your own transcripts: ANTHROPIC_API_KEY=sk-ant-... npm start',
   );
 }

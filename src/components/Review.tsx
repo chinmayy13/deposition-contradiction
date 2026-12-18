@@ -111,7 +111,7 @@ export function Review({ result, first, second }: Props) {
           </h1>
           <p className={styles.meta}>
             {result.exchanges.first} answers compared with {result.exchanges.second}.{' '}
-            {result.mode === 'demo' ? 'Sample case: the detection step is prewritten, not a live model call.' : `Read by ${result.model}.`}
+            {result.mode === 'demo' ? 'Sample case: the model’s reply was recorded in advance. Nothing was sent to Anthropic.' : `Read by ${result.model}.`}
             {result.unverified > 0 &&
               ` ${result.unverified} reported ${result.unverified === 1 ? 'difference was' : 'differences were'} dropped because the quote could not be found in the transcript.`}
           </p>

@@ -67,7 +67,7 @@ export function Workspace({ live }: { live: boolean }) {
       {!live && (
         <p className={`${styles.notice} no-print`} role="status">
           <strong>Sample mode.</strong> No Anthropic API key is set, so this copy can only run the built-in sample case,
-          with the model's step prewritten. Set <code>ANTHROPIC_API_KEY</code> and restart to analyze your own transcripts.
+          replaying a model reply recorded in advance. Set <code>ANTHROPIC_API_KEY</code> and restart to analyze your own transcripts.
         </p>
       )}
 

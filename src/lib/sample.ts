@@ -1,4 +1,4 @@
-/** A fictional witness deposed twice about one mortgage file. Used by "Load sample case" and by demo mode. */
+/** A fictional witness deposed twice about one mortgage file. Used by "Load sample case" and by sample mode. */
 
 const SAMPLE_FIRST = `DEPOSITION OF KAREN WHITFIELD
 Okafor v. Lindqvist Mortgage Group

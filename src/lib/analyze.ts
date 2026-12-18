@@ -4,7 +4,7 @@ import { disclaimsMemory, findApproximators, findHedges, pivotSentence } from '.
 import { citeLines, linesFor, parseTranscript } from './transcript';
 import type { Candidate, CandidateSide, Finding, FindingType, Statement, Transcript } from './types';
 
-/** Reads both transcripts and reports every difference it sees. Claude in production, a hand-written list in sample mode and tests. */
+/** Reads both transcripts and reports every difference it sees. Claude in production, a recorded reply in sample mode, fixed lists in tests. */
 export type Detector = (first: Transcript, second: Transcript) => Promise<Candidate[]>;
 
 export class InputError extends Error {}

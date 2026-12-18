@@ -12,7 +12,7 @@ npm start
 
 Needs Node 20.9 or newer. The command installs dependencies, builds, and serves on http://localhost:3000 (the next free port if 3000 is taken).
 
-Without an API key the app runs in sample mode. "Load sample case" works; the model's step is replaced by a hand-written list of differences (`src/lib/demo.ts`), and quote verification and scoring run as normal.
+Without an API key the app runs in sample mode. "Load sample case" works; the model's step is replaced by a recorded reply (`src/lib/sample-reply.json`, see [Prompt test](#prompt-test)), and quote verification and scoring run as normal.
 
 To analyze your own transcripts, copy `.env.example` to `.env.local` and put an Anthropic API key in it, or pass the key inline:
 
@@ -29,7 +29,7 @@ ANTHROPIC_API_KEY=sk-ant-... npm start
 | Parse | `src/lib/transcript.ts` | Each transcript is split into question-and-answer exchanges with line numbers. |
 | Detect | `src/lib/detect.ts` | Claude lists every difference between the two accounts: verbatim quotes plus categorical answers. It is never asked for a score. |
 | Verify | `src/lib/grounding.ts` | Each quote is located in the transcript. If it is not there, the finding is dropped. |
-| Measure | `src/lib/signals.ts` | Code checks the witness's wording: hedges, memory disclaimers, and the gap between two times or amounts. |
+| Measure | `src/lib/signals.ts` | Code checks the witness's wording: hedges, approximations, memory disclaimers, and the gap between two times or amounts. |
 | Decide | `src/lib/assess.ts` | Code picks the type and computes the confidence score. |
 
 `src/lib/analyze.ts` runs the five steps in order.
@@ -41,22 +41,21 @@ For each difference Claude answers four questions: how the statements relate (op
 - **Direct.** The model reads the statements as opposite and lists no premises.
 - **Inferential.** Any other conflict. If the model says "opposite" but still lists a premise, the finding is inferential.
 - **Not a contradiction.** The first rule that applies:
-  1. Two times within 15 minutes, or two amounts within 10%, where one side is hedged or a round figure. Code checks this before the model's answer is used.
+  1. Two times within 15 minutes, or two amounts within 10%, where one side is hedged, approximate ("around", "about") or a round figure. Code checks this before the model's answer is used.
   2. The model reads the statements as compatible.
-  3. The model rates the innocent explanation as strong.
-  4. The confidence is below 40.
+  3. The confidence is below 40.
 
 Differences that are not contradictions go into a collapsed section, each with its reason. A reviewer can set any finding aside by hand, and can restore one that the model read as a conflict but a rule dismissed.
 
-The sentences from the brief, run through the scoring code with the model's answer given as input:
+The brief's example sentences are in a short pair of test transcripts (`tests/fixtures/`), next to four differences that are harmless. This is the result for the model reply recorded in the [prompt test](#prompt-test), asserted in `tests/brief.test.ts`:
 
 | First deposition | Second deposition | Model's answer | Result |
 | --- | --- | --- | --- |
-| I was home all night. | I stepped out around 7. | opposite | Direct, 85. "around 7" is hedged. |
-| I went to sleep at 10. | I was up until midnight. | incompatible, one premise | Inferential, 90. |
-| I got there around 8. | I got there at 8:05. | compatible | Not a contradiction: 5 minutes apart, one side approximate. |
-| I got there around 8. | I got there at 8:05. | opposite | Not a contradiction, by the same rule. |
-| I got there at 8:05. | I got there at 8:12. | opposite | Direct, 90. Both times are precise. |
+| I was home all night. | I stepped out around 7 to get cigarettes. | opposite, no premises, strained explanation | Direct, 90 |
+| I went to sleep at 10. | I was up until midnight watching the game. | incompatible, one premise, same night probable, strained explanation | Inferential, 65 |
+| I got there around 8. | 8:05. I remember looking at the clock by the dock door. | compatible | Not a contradiction: 5 minutes apart, one side approximate |
+
+The tolerance rule holds when the model's answer is wrong. In `tests/assess.test.ts`, "around 8" against "8:05" is set aside even if the model calls the pair opposite, and "8:05" against "8:12" is a direct contradiction at 90 because both times are precise.
 
 ## Confidence
 
@@ -68,9 +67,10 @@ Every finding starts at 100 and loses points for each argument opposing counsel 
 | Same event probable, not stated | 15 | model's category | The witness can say she meant a different occasion. |
 | May be different events | 35 | model's category | If so, there is no contradiction. This is the largest single deduction. |
 | Each premise, up to 3 | 10 | model's list, counted in code | Each premise can be disputed. An inferential finding has at least one, so it tops out at 90. |
-| Hedged wording, per side | 15 | code | "I think" and "around" are easy to walk back. Only the sentence that carries the difference is checked. |
+| Hedged wording, per side | 15 | code | "I think" and "not certain" are easy to walk back. "Around" and "about" count only when two figures are what differ. Only the sentence that carries the difference is checked. |
 | Memory disclaimer, per side | 25 | code | "I don't recall" asserts almost nothing. Replaces the hedge deduction for that side. |
-| Strained innocent explanation | 10 | model's category | An explanation exists. A strong one dismisses the finding instead. |
+| Strained innocent explanation | 10 | model's category | The witness has an answer, but a listener would not readily accept it. |
+| Plausible innocent explanation | 25 | model's category | A reasonable listener would accept it. The finding stays visible so the lawyer sees both the conflict and the answer to it. |
 | Close figures | 10 | code | Times under 30 minutes apart, or amounts under 20% apart, that the tolerance rule did not dismiss. |
 
 80 and above is shown as Strong, 60 to 79 as Moderate, 40 to 59 as Weak. Below 40 the finding is set aside.
@@ -100,8 +100,22 @@ Left out:
 - A second model pass to check the first. Verification is done in code.
 - Falling back to another model after a refusal. A refusal shows a message instead.
 
+## Prompt test
+
+A Claude Opus model inside Claude Code was given the system prompt, user message and JSON schema that the app sends, for two cases: the bundled sample, and the short case built from the brief's sentences. Each reply was replayed through the app. The first run led to these changes:
+
+- A plausible innocent explanation used to set a finding aside. In the sample that hid two conflicts, the first sight of Exhibit 7 and the place where the closing documents were signed. It is now a 25-point deduction.
+- "Around 7" cost "I stepped out around 7" 15 points, although the time is not what conflicts with "home all night". Approximating words now count only when two figures differ.
+- The model listed truisms as premises and reported a reworded but consistent answer as a difference. The prompt now excludes both.
+- The model pointed at other answers by internal id ("as the witness accepted in D2-9"). The app now rewrites those ids as line citations ("the second deposition, line 24").
+
+The replies from the second run are in the repository (`src/lib/sample-reply.json`, `tests/fixtures/brief-reply.json`) and the tests assert the findings they produce. In both, every quote matched the transcript word for word.
+
+Two cases caught mistakes in the rules. They are too few to say how often the model is right on other transcripts.
+
 ## Limits
 
+- The request code was run against a local stand-in for the Messages API, for a normal reply and for each failure listed under Decisions. It has not yet been run against api.anthropic.com with a real key, so structured output from the live API is untested.
 - Transcripts are read as plain text. PDF and Word files have to be pasted.
 - Citations use the line numbers of the pasted text, not the reporter's page:line.
 - Both transcripts go to the model in one request. Past roughly a full day of testimony each, the input should be split by topic first; that is not built.
